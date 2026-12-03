@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040709" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Намаз · Ханафи" />
+  <title>Намаз и Омовение · Ханафитский мазхаб</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    html, body {
+      height: 100%;
+      width: 100%;
+      max-width: 100vw;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet-up {
+      animation: sheetUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .tap-scale {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, background-color 0.2s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.94);
+    }
+  </style>
+</head>
+<body class="bg-[#040709] text-white antialiased">
+
+  <!-- Hidden iOS 17.4+ Safari Taptic Engine Switch -->
+  <label id="ios-haptic-label" for="ios-haptic-switch" class="sr-only pointer-events-none" aria-hidden="true">
+    <input id="ios-haptic-switch" type="checkbox" switch="" readonly />
+  </label>
+
+  <!-- Root Container -->
+  <div id="app-root" class="fixed inset-0 h-[100dvh] w-full max-w-[100vw] overflow-hidden overscroll-none flex flex-col transition-colors duration-700"
+       style="background: radial-gradient(circle at 20% 15%, #163832 0%, #091519 48%, #040709 100%); font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;">
+
+    <!-- Custom Wallpaper Layer -->
+    <div id="custom-bg-layer" class="hidden fixed inset-0 z-0 pointer-events-none">
+      <img id="custom-bg-img" src="" alt="" class="w-full h-full object-cover scale-110 transition-all duration-300" style="filter: blur(10px);" />
+      <div id="custom-bg-dim" class="absolute inset-0 transition-colors duration-300" style="background-color: rgba(0,0,0,0.55);"></div>
+    </div>
+
+    <!-- ===================================================================
+         SCREEN 1: REVOLUT-STYLE BORDERLESS HOME DASHBOARD
+    =================================================================== -->
+    <div id="screen-home" class="relative z-10 h-[100dvh] w-full max-w-lg mx-auto px-5 py-6 flex flex-col justify-between">
+      <header class="shrink-0 flex items-center justify-between">
+        <button onclick="openCityModal()" id="home-city-btn" class="tap-scale px-4 py-2 rounded-full backdrop-blur-xl bg-white/10 hover:bg-white/15 flex items-center gap-2 text-sm font-semibold">
+          <svg class="w-4 h-4 accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="city-label">Челябинск</span>
+        </button>
+
+        <div id="madhab-pill" class="px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase backdrop-blur-xl bg-white/10 text-white/75">
+          Ханафи
+        </div>
+      </header>
+
+      <main class="my-auto flex flex-col items-center text-center space-y-5">
+        <div id="makruh-banner" class="hidden px-4 py-2 rounded-full bg-amber-500/20 backdrop-blur-xl text-amber-300 text-xs font-bold flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <span id="makruh-text">Запретное время</span>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-[0.22em] opacity-55">Сейчас время намаза</div>
+          <h1 id="home-prayer-name" class="text-4xl sm:text-5xl font-extrabold tracking-tight">Фаджр</h1>
+        </div>
+
+        <div class="space-y-1">
+          <div id="home-countdown" class="text-6xl sm:text-7xl font-black tracking-tighter tabular-nums leading-none">00:00:00</div>
+          <div id="home-window-label" class="text-sm font-medium opacity-60">до восхода солнца</div>
+        </div>
+
+        <div class="w-full pt-2">
+          <div id="schedule-capsule" class="w-full px-4 py-3 rounded-3xl backdrop-blur-xl bg-white/10 flex flex-col gap-3">
+            <div class="w-full flex items-center justify-between text-xs font-semibold">
+              <span class="flex items-center gap-1.5 opacity-75">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Расписание на сегодня
+              </span>
+              <button type="button" onclick="toggleFajrAngleMethod()" id="fajr-method-badge" class="accent-text font-bold underline decoration-dotted">
+                Ханафи · 18°
+              </button>
+            </div>
+            <div id="schedule-grid" class="w-full grid grid-cols-6 gap-1"></div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="shrink-0 pt-2 pb-2">
+        <div class="grid grid-cols-4 gap-3">
+          <div class="flex flex-col items-center gap-2">
+            <button onclick="openChoiceScreen()" class="tap-scale accent-btn w-16 h-16 rounded-full flex items-center justify-center shadow-lg">
+              <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            </button>
+            <span class="text-xs font-semibold opacity-85">Намаз</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-2">
+            <button onclick="openWuduScreen()" class="tap-scale home-circle-btn w-16 h-16 rounded-full flex items-center justify-center shadow-lg bg-white/12 backdrop-blur-xl hover:bg-white/20">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
+            </button>
+            <span class="text-xs font-semibold opacity-85">Омовение</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-2">
+            <button onclick="openThemeEditor()" class="tap-scale home-circle-btn w-16 h-16 rounded-full flex items-center justify-center shadow-lg bg-white/12 backdrop-blur-xl hover:bg-white/20">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            </button>
+            <span class="text-xs font-semibold opacity-85">Темы</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-2">
+            <button onclick="openCityModal()" class="tap-scale home-circle-btn w-16 h-16 rounded-full flex items-center justify-center shadow-lg bg-white/12 backdrop-blur-xl hover:bg-white/20">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            </button>
+            <span class="text-xs font-semibold opacity-85">Город</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ===================================================================
+         SCREEN 2: SIMPLIFIED TWO-OPTION SALAH CHOICE (FULL VS FARD)
+    =================================================================== -->
+    <div id="screen-choice" class="hidden relative z-10 h-[100dvh] w-full max-w-lg mx-auto px-5 py-6 flex flex-col justify-between">
+      <header class="shrink-0 flex items-center justify-between">
+        <button onclick="switchScreen('home')" class="tap-scale glass-pill px-4 py-2 rounded-full backdrop-blur-xl bg-white/10 flex items-center gap-1.5 text-sm font-semibold">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Назад</span>
+        </button>
+        <span class="text-xs font-bold uppercase tracking-widest opacity-55">Выбор молитвы</span>
+        <div class="w-16"></div>
+      </header>
+
+      <main class="my-auto space-y-6">
+        <div id="choice-prayer-tabs" class="grid grid-cols-5 gap-1.5"></div>
+
+        <div class="text-left space-y-1 pt-2">
+          <h2 id="choice-prayer-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight">Фаджр</h2>
+          <p class="text-sm opacity-65">Выберите удобный формат совершения</p>
+        </div>
+
+        <div class="space-y-3.5">
+          <button onclick="launchSalah('full')" class="tap-scale accent-btn w-full p-5 rounded-3xl text-left transition shadow-xl">
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-extrabold">Полный намаз</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-black/15">Рекомендуется</span>
+            </div>
+            <p id="choice-full-summary" class="text-sm font-semibold opacity-85 mt-1.5">2 ракаата Сунна → 2 ракаата Фард</p>
+          </button>
+
+          <button onclick="launchSalah('fard')" class="tap-scale glass-card w-full p-5 rounded-3xl text-left backdrop-blur-xl bg-white/12 hover:bg-white/16 transition">
+            <div class="text-lg font-extrabold">Только обязательная часть (Фард)</div>
+            <p id="choice-fard-summary" class="text-sm opacity-70 mt-1">2 ракаата Фард · если мало времени</p>
+          </button>
+        </div>
+      </main>
+
+      <div class="shrink-0 text-center text-xs opacity-45 pb-2">
+        Порядок ракаатов и чтение соответствуют ханафитскому мазхабу
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         SCREEN 3: STRICT 3-ZONE LYRICS SALAH READER (100dvh)
+    =================================================================== -->
+    <div id="screen-reader" class="hidden relative z-10 h-[100dvh] flex flex-col justify-between overflow-hidden">
+      <header class="shrink-0 w-full max-w-2xl mx-auto px-5 pt-4 pb-3 z-20">
+        <div class="w-full h-1.5 rounded-full bg-current/10 overflow-hidden mb-4">
+          <div id="reader-progress-fill" class="h-full rounded-full transition-all duration-300" style="width: 5%; background-color: #34D399;"></div>
+        </div>
+
+        <div id="posture-header-box" class="flex items-center gap-4 p-3.5 rounded-3xl backdrop-blur-xl bg-white/[0.08]">
+          <div id="posture-svg-wrap" class="shrink-0 w-[104px] h-[104px] rounded-2xl flex items-center justify-center overflow-hidden bg-white/[0.07]"></div>
+          <div class="min-w-0 flex-1 text-left">
+            <h2 id="reader-posture-title" class="text-lg sm:text-xl font-extrabold tracking-tight uppercase leading-snug">Такбир · Вступление</h2>
+            <p id="reader-posture-hint" class="text-sm sm:text-base opacity-85 leading-snug mt-1">Поднимите раскрытые ладони к мочкам ушей.</p>
+          </div>
+        </div>
+      </header>
+
+      <main id="reader-scroll-container"
+            onclick="handleReaderAreaTap()"
+            style="mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%);"
+            class="relative flex-1 min-h-0 overflow-y-auto no-scrollbar w-full max-w-2xl mx-auto px-5 py-3 cursor-pointer">
+
+        <div id="pause-countdown-view" class="hidden min-h-full flex flex-col items-center justify-center text-center py-6 space-y-4 animate-pop-in">
+          <div id="pause-badge" class="px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-[0.2em]" style="background-color: rgba(52,211,153,0.16); color: #34D399;">
+            Смена позы · Приготовьтесь
+          </div>
+          <div id="pause-seconds-num" class="text-8xl sm:text-9xl font-black tabular-nums leading-none" style="color: #34D399;">5</div>
+          <div class="max-w-md space-y-1">
+            <div id="pause-next-title" class="text-xl sm:text-2xl font-extrabold uppercase">Поясной поклон · Руку</div>
+            <p id="pause-next-hint" class="text-sm sm:text-base opacity-75">Наклонитесь со словами Аллааху Акбар.</p>
+          </div>
+          <div class="text-xs opacity-45 pt-2">Нажмите на экран, чтобы начать чтение сразу</div>
+        </div>
+
+        <div id="lyrics-stream-list" class="w-full flex flex-col justify-start space-y-6 pt-4 pb-44"></div>
+      </main>
+
+      <footer class="shrink-0 z-30 w-full max-w-2xl mx-auto px-5 py-4">
+        <div id="player-glass-bar" class="flex items-center justify-between px-4 py-3 rounded-3xl shadow-2xl transition-all"
+             style="background-color: rgba(255,255,255,0.14); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);">
+          <div class="flex items-center gap-3">
+            <button onclick="exitReader()" class="tap-scale w-10 h-10 rounded-2xl flex items-center justify-center opacity-75 hover:opacity-100" title="Выйти">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <div class="text-left">
+              <div id="player-rakat-info" class="text-sm font-bold leading-tight">1/2 Фард</div>
+              <div id="player-prayer-info" class="text-xs opacity-60 leading-tight">Фаджр</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="stepFrame(-1)" class="tap-scale w-10 h-10 rounded-2xl flex items-center justify-center opacity-80 hover:opacity-100">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+
+            <button onclick="togglePlayPause()" id="player-play-btn" class="tap-scale accent-btn w-12 h-12 rounded-2xl flex items-center justify-center shadow-md">
+              <svg id="icon-pause" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              <svg id="icon-play" class="hidden w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            </button>
+
+            <button onclick="stepFrame(1)" class="tap-scale w-10 h-10 rounded-2xl flex items-center justify-center opacity-80 hover:opacity-100">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <button onclick="openPlayerSettings()" class="tap-scale w-10 h-10 rounded-2xl flex items-center justify-center bg-white/10 hover:bg-white/20">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ===================================================================
+         SCREEN 4: STRICT 3-ZONE WUDU & GHUSL GUIDE (100dvh)
+    =================================================================== -->
+    <div id="screen-wudu" class="hidden relative z-10 h-[100dvh] w-full max-w-2xl mx-auto px-5 py-4 flex flex-col justify-between overflow-hidden">
+      <header class="shrink-0 space-y-3">
+        <div class="flex items-center justify-between">
+          <button onclick="switchScreen('home')" class="tap-scale glass-pill px-4 py-2 rounded-full backdrop-blur-xl bg-white/10 flex items-center gap-1.5 text-sm font-semibold">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Назад</span>
+          </button>
+          <span id="wudu-counter" class="text-xs font-extrabold uppercase tracking-widest opacity-65">Шаг 1 / 8</span>
+          <div class="w-16"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl backdrop-blur-xl bg-white/10">
+          <button onclick="setWuduTab('wudu')" id="tab-wudu-btn" class="accent-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Вуду · 4 фарда</button>
+          <button onclick="setWuduTab('ghusl')" id="tab-ghusl-btn" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold opacity-70 transition">Гусль · 3 фарда</button>
+        </div>
+      </header>
+
+      <main style="mask-image: linear-gradient(to bottom, transparent 0%, black 5%, black 95%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 5%, black 95%, transparent 100%);"
+            class="flex-1 min-h-0 overflow-y-auto no-scrollbar py-6 flex flex-col justify-center space-y-5 text-left">
+        <div>
+          <span id="wudu-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">Сунна · Подготовка</span>
+        </div>
+        <h2 id="wudu-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">Намерение и Бисмилляях</h2>
+        <p id="wudu-hint" class="text-base sm:text-lg opacity-80 leading-relaxed">Сделайте намерение в сердце совершить омовение и произнесите имя Аллаха.</p>
+        <div class="p-5 rounded-3xl backdrop-blur-xl bg-white/[0.08] space-y-3">
+          <div id="wudu-arabic" dir="rtl" class="hidden font-serif text-2xl text-right opacity-90"></div>
+          <p id="wudu-tr" class="font-bold accent-text" style="font-size: 1.45rem; line-height: 1.42;">Бисмилля́яхир Рахма́анир Рахи́им</p>
+        </div>
+      </main>
+
+      <footer class="shrink-0 flex items-center gap-3 pt-2">
+        <button onclick="prevWudu()" id="wudu-prev-btn" class="tap-scale py-4 px-6 rounded-3xl font-bold text-base bg-white/10 disabled:opacity-30">Назад</button>
+        <button onclick="nextWudu()" id="wudu-next-btn" class="tap-scale accent-btn flex-1 py-4 px-6 rounded-3xl font-extrabold text-base shadow-lg">Следующий шаг →</button>
+      </footer>
+    </div>
+
+    <!-- ===================================================================
+         BOTTOM SHEET 1: READER SETTINGS
+    =================================================================== -->
+    <div id="modal-player-settings" onclick="closePlayerSettings()" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xl flex items-end justify-center">
+      <div onclick="event.stopPropagation()" class="animate-sheet-up w-full max-w-lg max-h-[88dvh] overflow-y-auto no-scrollbar rounded-t-3xl bg-zinc-950/95 text-white backdrop-blur-2xl p-6 pb-8 space-y-5 shadow-2xl border-t border-white/15">
+        <div class="flex flex-col items-center">
+          <div class="w-10 h-1 rounded-full bg-white/25 mb-4"></div>
+          <div class="w-full flex items-center justify-between">
+            <h3 class="text-lg font-bold">Настройки плеера</h3>
+            <button onclick="closePlayerSettings()" class="w-9 h-9 rounded-2xl bg-white/10 flex items-center justify-center">✕</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex justify-between text-sm font-medium text-white/80">
+            <span>Пауза при смене позы</span>
+            <span id="set-pause-val" class="font-bold">5 сек</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-white/10">
+            <button onclick="setPauseSec(3)" id="pause-btn-3" class="py-2.5 rounded-xl text-sm font-bold text-white/75">3 сек</button>
+            <button onclick="setPauseSec(5)" id="pause-btn-5" class="py-2.5 rounded-xl text-sm font-bold bg-white text-zinc-950 shadow">5 сек</button>
+            <button onclick="setPauseSec(7)" id="pause-btn-7" class="py-2.5 rounded-xl text-sm font-bold text-white/75">7 сек</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between py-1">
+          <div>
+            <div class="text-sm font-semibold">Звук и вибрация при смене позы</div>
+            <div class="text-xs text-white/55">Мягкий сигнал 528 Гц и тактильный отклик</div>
+          </div>
+          <button onclick="toggleSoundCue()" id="toggle-sound-btn" class="w-14 h-8 shrink-0 rounded-full p-1 transition-colors bg-emerald-400">
+            <div id="toggle-sound-dot" class="w-6 h-6 rounded-full bg-zinc-950 shadow transition-transform translate-x-6"></div>
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex justify-between text-sm font-medium text-white/80">
+            <span>Размер текста</span>
+            <span id="set-font-val" class="font-bold">110%</span>
+          </div>
+          <input type="range" min="0.9" max="2.0" step="0.05" value="1.1" oninput="updateFontScale(this.value)" class="w-full accent-emerald-400 h-2 bg-white/15 rounded-lg cursor-pointer" />
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex justify-between text-sm font-medium text-white/80">
+            <span>Скорость чтения</span>
+            <span id="set-speed-val" class="font-bold">0.8x</span>
+          </div>
+          <input type="range" min="0.3" max="1.5" step="0.1" value="0.8" oninput="updateSpeed(this.value)" class="w-full accent-emerald-400 h-2 bg-white/15 rounded-lg cursor-pointer" />
+        </div>
+
+        <div class="flex items-center justify-between py-1">
+          <div>
+            <div class="text-sm font-semibold">Показывать арабский текст</div>
+            <div class="text-xs text-white/55">Отображать арабскую вязь над транскрипцией</div>
+          </div>
+          <button onclick="toggleArabic()" id="toggle-arabic-btn" class="w-14 h-8 shrink-0 rounded-full p-1 transition-colors bg-white/20">
+            <div id="toggle-arabic-dot" class="w-6 h-6 rounded-full bg-zinc-950 shadow transition-transform translate-x-0"></div>
+          </button>
+        </div>
+
+        <button onclick="closePlayerSettings()" class="tap-scale w-full py-4 rounded-2xl bg-white text-zinc-950 font-bold text-base shadow-lg">
+          Продолжить чтение
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         BOTTOM SHEET 2: REVOLUT THEME EDITOR
+    =================================================================== -->
+    <div id="modal-theme-editor" onclick="closeThemeEditor()" class="hidden fixed inset-0 z-50 w-full max-w-[100vw] overflow-hidden flex items-end justify-center bg-black/55">
+      <div onclick="event.stopPropagation()" class="animate-sheet-up w-full max-w-lg max-h-[86dvh] overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar rounded-t-[2rem] bg-[#121212]/95 text-white backdrop-blur-2xl px-4 pt-4 pb-8 space-y-5 shadow-2xl border-t border-white/15 box-border">
+        <div class="flex flex-col items-center">
+          <div class="w-10 h-1 rounded-full bg-white/25 mb-3"></div>
+          <div class="w-full flex items-center justify-between gap-2">
+            <h3 class="text-lg font-bold truncate">Редактор дизайна</h3>
+            <button onclick="closeThemeEditor()" class="shrink-0 w-9 h-9 rounded-full bg-white/10 flex items-center justify-center opacity-80 hover:opacity-100">✕</button>
+          </div>
+        </div>
+
+        <div class="space-y-3 w-full">
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white/10 w-full">
+            <button onclick="setEditorCategory('gradients')" id="ed-cat-gradients" class="py-2 px-1.5 rounded-xl text-xs font-bold bg-white text-zinc-950 shadow">Градиенты</button>
+            <button onclick="setEditorCategory('textures')" id="ed-cat-textures" class="py-2 px-1.5 rounded-xl text-xs font-bold text-white/70">Текстуры</button>
+            <button onclick="setEditorCategory('photo')" id="ed-cat-photo" class="py-2 px-1.5 rounded-xl text-xs font-bold text-white/70">Своё фото</button>
+          </div>
+
+          <div id="ed-theme-cards" class="grid grid-cols-2 gap-3 p-1 w-full"></div>
+
+          <div id="ed-photo-controls" class="hidden space-y-4 p-1 w-full">
+            <div class="flex items-center gap-3.5 w-full">
+              <label class="shrink-0 w-24 h-28 rounded-2xl overflow-hidden border-2 border-dashed border-white/25 bg-white/5 hover:bg-white/10 flex flex-col items-center justify-center gap-1.5 p-2 text-center cursor-pointer">
+                <svg class="w-6 h-6 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span class="text-[11px] font-semibold leading-tight">Загрузить фото</span>
+                <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+              </label>
+
+              <div class="min-w-0 flex-1 space-y-3">
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-xs font-medium text-white/75">
+                    <span>Затемнение</span>
+                    <span id="ed-dim-val">55%</span>
+                  </div>
+                  <input type="range" min="0.1" max="0.85" step="0.05" value="0.55" oninput="updatePhotoDim(this.value)" class="w-full accent-white h-1.5 bg-white/20 rounded-lg cursor-pointer" />
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex justify-between text-xs font-medium text-white/75">
+                    <span>Размытие</span>
+                    <span id="ed-blur-val">10 px</span>
+                  </div>
+                  <input type="range" min="0" max="24" step="1" value="10" oninput="updatePhotoBlur(this.value)" class="w-full accent-white h-1.5 bg-white/20 rounded-lg cursor-pointer" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 w-full">
+          <div class="text-xs font-semibold uppercase tracking-wider text-white/50">Акцентный цвет</div>
+          <div id="ed-accent-swatches" class="grid grid-cols-5 gap-1.5 w-full"></div>
+        </div>
+
+        <div class="space-y-2.5 w-full">
+          <div class="text-xs font-semibold uppercase tracking-wider text-white/50">Стиль шрифта</div>
+          <div id="ed-font-styles" class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-white/10 w-full"></div>
+        </div>
+
+        <button onclick="closeThemeEditor()" class="tap-scale w-full py-4 rounded-full bg-white text-zinc-950 font-bold text-base shadow-lg">
+          Применить
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODAL: CITY SELECTION
+    =================================================================== -->
+    <div id="modal-city" onclick="closeCityModal()" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xl flex items-end sm:items-center justify-center p-4">
+      <div onclick="event.stopPropagation()" class="animate-sheet-up w-full max-w-md rounded-3xl bg-zinc-950/95 text-white backdrop-blur-2xl p-6 space-y-4 shadow-2xl border border-white/15">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold">Город и время Фаджра</h3>
+          <button onclick="closeCityModal()" class="w-9 h-9 rounded-2xl bg-white/10 flex items-center justify-center">✕</button>
+        </div>
+
+        <button onclick="detectGPS()" class="tap-scale w-full py-3.5 px-4 rounded-2xl bg-emerald-400 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 shadow">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          <span>Определить по GPS</span>
+        </button>
+
+        <form onsubmit="searchCitySubmit(event)" class="flex gap-2">
+          <input id="city-search-input" type="text" placeholder="Введите любой город..." class="flex-1 px-4 py-3 rounded-2xl bg-white/10 text-sm text-white placeholder-white/40 outline-none focus:ring-2 focus:ring-emerald-400" />
+          <button type="submit" class="px-4 py-3 rounded-2xl bg-white text-zinc-950 text-sm font-bold">Найти</button>
+        </form>
+
+        <div class="p-3 rounded-2xl bg-white/10 space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="opacity-80">Своё время Фаджра (ручной сдвиг)</span>
+            <span id="custom-fajr-offset-label" class="accent-text font-bold">06:40</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="setCustomFajrTime('06:40')" class="py-2 rounded-xl text-xs font-bold bg-emerald-400 text-zinc-950">06:40</button>
+            <button type="button" onclick="shiftFajrMinutes(-20)" class="py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15">-20 мин</button>
+            <button type="button" onclick="resetFajrManualTime()" class="py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15">Авто</button>
+          </div>
+        </div>
+
+        <div id="preset-cities-grid" class="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto no-scrollbar pt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BUILTIN_THEMES = [
+      { id: 'deep-night', category: 'gradients', name: 'Глубокая ночь', isDark: true, bg: 'radial-gradient(circle at 20% 15%, #163832 0%, #091519 48%, #040709 100%)' },
+      { id: 'fajr-dawn', category: 'gradients', name: 'Утренний рассвет', isDark: true, bg: 'radial-gradient(circle at 80% 18%, #5b3754 0%, #241b35 50%, #0d0c16 100%)' },
+      { id: 'emerald-glass', category: 'gradients', name: 'Изумрудный лес', isDark: true, bg: 'radial-gradient(circle at 18% 20%, #065f46 0%, #064e3b 45%, #022c22 100%)' },
+      { id: 'desert-sand', category: 'gradients', name: 'Тёплый песок', isDark: false, bg: 'radial-gradient(circle at 80% 15%, #f5ebe0 0%, #e3d5ca 55%, #d5bdaf 100%)' },
+      { id: 'abstract-waves', category: 'textures', name: 'Ночные волны', isDark: true, bg: 'radial-gradient(ellipse at 30% 20%, rgba(56,189,248,0.22), transparent 55%), radial-gradient(ellipse at 75% 75%, rgba(16,185,129,0.22), transparent 55%), #090d16' },
+      { id: 'matte-graphite', category: 'textures', name: 'Матовый графит', isDark: true, bg: 'radial-gradient(circle at 50% 0%, #27272a 0%, #18181b 55%, #09090b 100%)' }
+    ];
+
+    const ACCENT_PALETTES = [
+      { id: 'emerald', name: 'Изумруд', hex: '#34D399' },
+      { id: 'amber', name: 'Золотой', hex: '#FBBF24' },
+      { id: 'sky', name: 'Небесный', hex: '#38BDF8' },
+      { id: 'mint', name: 'Мятный', hex: '#2DD4BF' },
+      { id: 'pearl', name: 'Жемчуг', hex: '#F4F4F5' }
+    ];
+
+    const FONT_STYLES = [
+      { id: 'sans', name: 'Гротеск', family: '-apple-system, BlinkMacSystemFont, "Inter", sans-serif' },
+      { id: 'rounded', name: 'Округлый', family: '"SF Pro Rounded", "Nunito", system-ui, sans-serif' },
+      { id: 'serif', name: 'Журнальный', family: '"New York", "Georgia", serif' }
+    ];
+
+    const PRESET_CITIES = [
+      { name: 'Челябинск', lat: 55.1644, lng: 61.4368 },
+      { name: 'Москва', lat: 55.7558, lng: 37.6173 },
+      { name: 'Казань', lat: 55.7961, lng: 49.1064 },
+      { name: 'Уфа', lat: 54.7388, lng: 55.9721 },
+      { name: 'Махачкала', lat: 42.9849, lng: 47.5047 },
+      { name: 'Грозный', lat: 43.3178, lng: 45.6981 },
+      { name: 'Алматы', lat: 43.222, lng: 76.8512 },
+      { name: 'Астана', lat: 51.1694, lng: 71.4491 },
+      { name: 'Ташкент', lat: 41.2995, lng: 69.2401 },
+      { name: 'Бишкек', lat: 42.8746, lng: 74.5698 },
+      { name: 'Стамбул', lat: 41.0082, lng: 28.9784 },
+      { name: 'Дубай', lat: 25.2048, lng: 55.2708 },
+      { name: 'Мекка', lat: 21.4225, lng: 39.8262 }
+    ];
+
+    const TIMEZONE_CITY_MAP = {
+      'Europe/Moscow': { name: 'Москва', lat: 55.7558, lng: 37.6173 },
+      'Asia/Yekaterinburg': { name: 'Челябинск', lat: 55.1644, lng: 61.4368 },
+      'Asia/Almaty': { name: 'Алматы', lat: 43.222, lng: 76.8512 },
+      'Asia/Qyzylorda': { name: 'Астана', lat: 51.1694, lng: 71.4491 },
+      'Asia/Tashkent': { name: 'Ташкент', lat: 41.2995, lng: 69.2401 },
+      'Asia/Bishkek': { name: 'Бишкек', lat: 42.8746, lng: 74.5698 },
+      'Europe/Istanbul': { name: 'Стамбул', lat: 41.0082, lng: 28.9784 },
+      'Asia/Dubai': { name: 'Дубай', lat: 25.2048, lng: 55.2708 },
+      'Asia/Riyadh': { name: 'Мекка', lat: 21.4225, lng: 39.8262 },
+      'Asia/Baku': { name: 'Баку', lat: 40.4093, lng: 49.8671 },
+      'Asia/Dushanbe': { name: 'Душанбе', lat: 38.5598, lng: 68.787 }
+    };
+
+    const HANAFI_PRAYER_CONFIG = {
+      fajr: {
+        key: 'fajr', name: 'Фаджр',
+        fullSummary: '2 ракаата Сунна → 2 ракаата Фард',
+        fardSummary: '2 ракаата Фард',
+        fullParts: [{ badge: 'Сунна', type: 'sunnah', rakats: 2 }, { badge: 'Фард', type: 'fard', rakats: 2 }],
+        fardParts: [{ badge: 'Фард', type: 'fard', rakats: 2 }]
+      },
+      dhuhr: {
+        key: 'dhuhr', name: 'Зухр',
+        fullSummary: '4 Сунна → 4 Фард → 2 Сунна',
+        fardSummary: '4 ракаата Фард',
+        fullParts: [{ badge: 'Сунна', type: 'sunnah', rakats: 4 }, { badge: 'Фард', type: 'fard', rakats: 4 }, { badge: 'Сунна', type: 'sunnah', rakats: 2 }],
+        fardParts: [{ badge: 'Фард', type: 'fard', rakats: 4 }]
+      },
+      asr: {
+        key: 'asr', name: 'Аср',
+        fullSummary: '4 ракаата Сунна → 4 ракаата Фард',
+        fardSummary: '4 ракаата Фард',
+        fullParts: [{ badge: 'Сунна', type: 'sunnah', rakats: 4 }, { badge: 'Фард', type: 'fard', rakats: 4 }],
+        fardParts: [{ badge: 'Фард', type: 'fard', rakats: 4 }]
+      },
+      maghrib: {
+        key: 'maghrib', name: 'Магриб',
+        fullSummary: '3 ракаата Фард → 2 ракаата Сунна',
+        fardSummary: '3 ракаата Фард',
+        fullParts: [{ badge: 'Фард', type: 'fard', rakats: 3 }, { badge: 'Сунна', type: 'sunnah', rakats: 2 }],
+        fardParts: [{ badge: 'Фард', type: 'fard', rakats: 3 }]
+      },
+      isha: {
+        key: 'isha', name: 'Иша',
+        fullSummary: '4 Сунна → 4 Фард → 2 Сунна → 3 Витр',
+        fardSummary: '4 ракаата Фард',
+        fullParts: [{ badge: 'Сунна', type: 'sunnah', rakats: 4 }, { badge: 'Фард', type: 'fard', rakats: 4 }, { badge: 'Сунна', type: 'sunnah', rakats: 2 }, { badge: 'Витр', type: 'witr', rakats: 3 }],
+        fardParts: [{ badge: 'Фард', type: 'fard', rakats: 4 }]
+      }
+    };
+
+    const WUDU_AND_GHUSL_STEPS = {
+      wudu: [
+        { badge: 'Сунна · Подготовка', title: 'Намерение и Бисмилляях', hint: 'Сделайте намерение в сердце совершить омовение и произнесите имя Аллаха.', ar: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ', tr: 'Бисмилля́яхир Рахма́анир Рахи́им' },
+        { badge: 'Сунна · 3 раза', title: 'Мытьё кистей рук', hint: 'Вымойте обе кисти до запястий включительно, промывая между пальцами.', ar: 'اللَّهُمَّ احْفَظْ يَدَيَّ مِنْ مَعَاصِيكَ كُلِّهَا', tr: 'Алла́ахуммахфаз яда́йя мин маасы́ыка куллиха́а' },
+        { badge: 'Сунна · 3 раза', title: 'Полоскание рта и носа', hint: 'Трижды прополощите рот правой рукой, затем трижды втяните воду в нос и высморкайтесь левой рукой.', ar: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ', tr: 'Алла́ахумма аи́ннии аля́я зи́крика ва шу́крик' },
+        { badge: 'Фард 1 из 4 · Обязательно', title: 'Мытьё лица (3 раза)', hint: 'Обязательное действие! Вымойте лицо от линии роста волос на лбу до нижней части подбородка и от мочки одного уха до другого.', ar: 'اللَّهُمَّ بَيِّضْ وَجْهِي يَوْمَ تَبْيَضُّ وُجُوهٌ', tr: 'Алла́ахумма баййид ва́джхии я́ума табья́дду вуджу́ух' },
+        { badge: 'Фард 2 из 4 · Обязательно', title: 'Мытьё рук до локтей (3 раза)', hint: 'Обязательное действие! Вымойте сначала правую, затем левую руку от кончиков пальцев до локтей включительно.', ar: 'اللَّهُمَّ أَعْطِنِي كِتَابِي بِيَمِينِي', tr: 'Алла́ахумма аты́нии кита́абии биями́инии' },
+        { badge: 'Фард 3 из 4 · Обязательно', title: 'Протирание головы (Масх)', hint: 'Обязательно протереть влажными ладонями минимум четверть головы, а по сунне — всю голову, уши и шею.', ar: 'اللَّهُمَّ أَظِلَّنِي تَحْتَ ظِلِّ عَرْشِكَ', tr: 'Алла́ахумма азылля́нии та́хта зы́лли а́ршик' },
+        { badge: 'Фард 4 из 4 · Обязательно', title: 'Мытьё ног до щиколоток (3 раза)', hint: 'Обязательное действие! Вымойте сначала правую, затем левую ногу до щиколоток включительно, промывая между пальцами.', ar: 'اللَّهُمَّ ثَبِّتْ قَدَمَيَّ عَلَى الصِّرَاطِ', tr: 'Алла́ахумма са́ббит кадама́йя аляс сыра́ат' },
+        { badge: 'Сунна · Завершение', title: 'Свидетельство после омовения', hint: 'Произнесите шахаду по завершении омовения.', ar: 'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ', tr: 'Ашхаду алля́я иля́яха иллялла́аху вахдаху́у ля́я шариика лях ва ашхаду а́нна Муха́ммадан а́бдухуу ва расу́улюх' }
+      ],
+      ghusl: [
+        { badge: 'Сунна · Подготовка', title: 'Очищение и малое омовение (Вуду)', hint: 'Произнесите Бисмилляях, вымойте кисти, подмойтесь и совершите полное малое омовение (Вуду).', ar: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ', tr: 'Бисмилля́яхир Рахма́анир Рахи́им' },
+        { badge: 'Фард 1 из 3 · Обязательно', title: 'Тщательное полоскание рта', hint: 'Обязательное действие в ханафитском мазхабе! Прополощите всю полость рта водой трижды.', ar: 'بِسْمِ اللَّهِ', tr: 'Бисмилля́ях' },
+        { badge: 'Фард 2 из 3 · Обязательно', title: 'Тщательное промывание носа', hint: 'Обязательное действие! Втяните воду в нос до хрящевой перегородки трижды.', ar: 'بِسْمِ اللَّهِ', tr: 'Бисмилля́ях' },
+        { badge: 'Фард 3 из 3 · Обязательно', title: 'Обливание всего тела водой', hint: 'Обязательное действие! Вода должна омыть каждый участок кожи и волосок: полейте голову 3 раза, затем правое плечо 3 раза и левое плечо 3 раза.', ar: 'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ', tr: 'Ашхаду алля́я иля́яха иллялла́аху вахдаху́у ля́я шариика лях ва ашхаду а́нна Муха́ммадан а́бдухуу ва расу́улюх' }
+      ]
+    };
+
+    const state = {
+      city: 'Челябинск',
+      lat: 55.1644,
+      lng: 61.4368,
+      fajrAngle: 18,
+      customFajrMinutes: 400, // 06:40
+      activePrayerKey: 'fajr',
+      selectedPrayerKey: 'fajr',
+      themeId: 'deep-night',
+      accentId: 'emerald',
+      fontStyleId: 'sans',
+      customWallpaper: null,
+      wallpaperDim: 0.55,
+      wallpaperBlur: 10,
+      editorCategory: 'gradients',
+      fontScale: 1.1,
+      speed: 0.8,
+      showArabic: false,
+      transitionPauseSec: 5,
+      soundCueEnabled: true,
+      timeline: [],
+      frameIndex: 0,
+      frameProgress: 0,
+      isPlaying: true,
+      pauseRemainingSec: 0,
+      rafId: null,
+      pauseTimerId: null,
+      wakeLock: null,
+      wuduTab: 'wudu',
+      wuduStep: 0
+    };
+
+    let sharedAudioCtx = null;
+    function unlockAudioContext() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+        return sharedAudioCtx;
+      } catch {
+        return null;
+      }
+    }
+
+    function playSoftChime(isEnd = false) {
+      try {
+        const ctx = unlockAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const baseFreq = isEnd ? 660 : 528;
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(baseFreq, now);
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(baseFreq * 1.5, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.32, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 1.0);
+        osc2.stop(now + 1.0);
+      } catch {}
+    }
+
+    function triggerHaptic() {
+      try {
+        if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+        const label = document.getElementById('ios-haptic-label');
+        if (label) label.click();
+      } catch {}
+    }
+
+    function autoDetectInitialCity() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (tz && TIMEZONE_CITY_MAP[tz]) {
+          const found = TIMEZONE_CITY_MAP[tz];
+          state.city = found.name;
+          state.lat = found.lat;
+          state.lng = found.lng;
+          document.getElementById('city-label').textContent = found.name;
+        }
+      } catch {}
+    }
+
+    function getPostureSVG(type, accentHex) {
+      const icons = {
+        takbir: `<svg viewBox="0 0 120 120" class="w-[100px] h-[100px]" fill="none"><ellipse cx="60" cy="106" rx="28" ry="3.5" fill="currentColor" fill-opacity="0.14"/><circle cx="60" cy="23" r="8.5" fill="currentColor" fill-opacity="0.9"/><path d="M47 39C47 35 52 33 60 33C68 33 73 35 73 39L77 103C77 104.5 75.8 105.5 74.3 105.5H45.7C44.2 105.5 43 104.5 43 103L47 39Z" fill="currentColor" fill-opacity="0.72"/><path d="M47 40C39 42 35 37 35 28" stroke="${accentHex}" stroke-width="5" stroke-linecap="round"/><path d="M73 40C81 42 85 37 85 28" stroke="${accentHex}" stroke-width="5" stroke-linecap="round"/><ellipse cx="35" cy="24" rx="3.5" ry="5.5" fill="${accentHex}"/><ellipse cx="85" cy="24" rx="3.5" ry="5.5" fill="${accentHex}"/></svg>`,
+        qiyam: `<svg viewBox="0 0 120 120" class="w-[100px] h-[100px]" fill="none"><ellipse cx="60" cy="106" rx="28" ry="3.5" fill="currentColor" fill-opacity="0.14"/><circle cx="60" cy="23" r="8.5" fill="currentColor" fill-opacity="0.9"/><path d="M47 39C47 35 52 33 60 33C68 33 73 35 73 39L77 103C77 104.5 75.8 105.5 74.3 105.5H45.7C44.2 105.5 43 104.5 43 103L47 39Z" fill="currentColor" fill-opacity="0.72"/><path d="M47 40C42 48 44 55 54 55H66C76 55 78 48 73 40" stroke="${accentHex}" stroke-width="4.8" stroke-linecap="round"/><rect x="52" y="51.5" width="16" height="7" rx="3.5" fill="${accentHex}"/></svg>`,
+        ruku: `<svg viewBox="0 0 120 120" class="w-[100px] h-[100px]" fill="none"><ellipse cx="56" cy="106" rx="36" ry="3.5" fill="currentColor" fill-opacity="0.14"/><path d="M45 36H56V47" stroke="${accentHex}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="3 3"/><path d="M36 103V47C36 42 40 39 45 39H78C82 39 84 42 84 45C84 48 81 50 77 50H48V103C48 104.7 46.7 106 45 106H39C37.3 106 36 104.7 36 103Z" fill="currentColor" fill-opacity="0.75"/><circle cx="93" cy="44" r="8" fill="currentColor" fill-opacity="0.9"/><path d="M72 48L44 74" stroke="${accentHex}" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="75" r="5" fill="${accentHex}"/></svg>`,
+        itidal: `<svg viewBox="0 0 120 120" class="w-[100px] h-[100px]" fill="none"><ellipse cx="60" cy="106" rx="28" ry="3.5" fill="currentColor" fill-opacity="0.14"/><circle cx="60" cy="23" r="8.5" fill="currentColor" fill-opacity="0.9"/><path d="M47 39C47 35 52 33 60 33C68 33 73 35 73 39L77 103C77 104.5 75.8 105.5 74.3 105.5H45.7C44.2 105.5 43 104.5 43 103L47 39Z" fill="currentColor" fill-opacity="0.72"/><path d="M43 40L40 69" stroke="${accentHex}" stroke-width="4.8" stroke-linecap="round"/><path d="M77 40L80 69" stroke="${accentHex}" stroke-width="4.8" stroke-linecap="round"/></svg>`,
+        sujud: `<svg viewBox="0 0 120 120" class="w-[100px] h-[100px]" fill="none"><ellipse cx="60" cy="99" rx="44" ry="3.5" fill="currentColor" fill-opacity="0.14"/><path d="M21 95H39L51 64C54 57 62 56 67 61L86 83C88 86 86 91 82 91C79 91 77 89 75 87L61 70L47 95C45.5 97.5 43 98 40 98H21C19.3 98 18 96.7 18 95Z" fill="currentColor" fill-opacity="0.75"/><circle cx="93" cy="88" r="7.5" fill="currentColor" fill-opacity="0.9"/><path d="M68 65L74 94" stroke="${accentHex}" stroke-width="4.8" stroke-linecap="round"/><circle cx="20" cy="96" r="3.5" fill="${accentHex}"/><circle cx="41" cy="96" r="4" fill="${accentHex}"/><circle cx="74" cy="96" r="4" fill="${accentHex}"/><circle cx="95" cy="95" r="4" fill="${accentHex}"/></svg>`,
+        jalsa: `<svg viewBox="0 0 120 120" class="w-[100px] h-[100px]" fill="none"><ellipse cx="58" cy="102" rx="36" ry="3.5" fill="currentColor" fill-opacity="0.14"/><circle cx="46" cy="27" r="8" fill="currentColor" fill-opacity="0.9"/><path d="M39 42C39 38 42 36 46 36C50 36 53 38 53 42V76H82C86 76 89 79 89 83C89 87 86 90 82 90H44C40 90 38 87 38 83V42H39Z" fill="currentColor" fill-opacity="0.75"/><path d="M33 95H75" stroke="currentColor" stroke-opacity="0.55" stroke-width="6" stroke-linecap="round"/><path d="M48 47L66 74H82" stroke="${accentHex}" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 74L92 66" stroke="${accentHex}" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+        salam: `<svg viewBox="0 0 120 120" class="w-[100px] h-[100px]" fill="none"><ellipse cx="60" cy="102" rx="34" ry="3.5" fill="currentColor" fill-opacity="0.14"/><path d="M33 96C33 77 44 67 60 67C76 67 87 77 87 96H33Z" fill="currentColor" fill-opacity="0.75"/><circle cx="60" cy="43" r="13" fill="currentColor" fill-opacity="0.9"/><path d="M39 40C30 40 25 43 25 47M25 47L21 43M25 47L29 43" stroke="${accentHex}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M81 40C90 40 95 43 95 47M95 47L91 43M95 47L99 43" stroke="${accentHex}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      };
+      return icons[type] || icons.qiyam;
+    }
+
+    function calculateHanafiPrayers(date, lat, lng) {
+      const rad = Math.PI / 180;
+      const deg = 180 / Math.PI;
+      const year = date.getFullYear();
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+
+      const a = Math.floor((14 - month) / 12);
+      const y = year + 4800 - a;
+      const m = month + 12 * a - 3;
+      const jd = day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+
+      const d = jd - 2451545.0;
+      const g = (357.529 + 0.98560028 * d) % 360;
+      const q = (280.459 + 0.98564736 * d) % 360;
+      const L = (q + 1.915 * Math.sin(g * rad) + 0.02 * Math.sin(2 * g * rad)) % 360;
+      const e = 23.439 - 0.00000036 * d;
+      const decl = Math.asin(Math.sin(e * rad) * Math.sin(L * rad)) * deg;
+      const ra = (Math.atan2(Math.cos(e * rad) * Math.sin(L * rad), Math.cos(L * rad)) * deg) / 15;
+      const eqTime = q / 15 - ((ra + 24) % 24);
+
+      const tzOffset = -date.getTimezoneOffset() / 60;
+      const localCorrectionHours = Math.abs(lat - 55.1644) < 0.8 && Math.abs(lng - 61.4368) < 1.2 ? -0.03 : 0;
+      const transit = 12 + tzOffset - lng / 15 - eqTime + localCorrectionHours;
+
+      const hourAngle = (angle) => {
+        const cosH = (Math.sin(angle * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) / (Math.cos(lat * rad) * Math.cos(decl * rad));
+        if (cosH > 1) return 0;
+        if (cosH < -1) return 12;
+        return (Math.acos(cosH) * deg) / 15;
+      };
+
+      const asrShadowFactor = 2 + Math.tan(Math.abs(lat - decl) * rad);
+      const asrAngle = -Math.atan(1 / asrShadowFactor) * deg;
+
+      const toDateObj = (hoursFloat) => {
+        const res = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0);
+        res.setSeconds(Math.round(hoursFloat * 3600));
+        return res;
+      };
+
+      let fajrDate = toDateObj(transit - hourAngle(-state.fajrAngle));
+      if (typeof state.customFajrMinutes === 'number') {
+        const h = Math.floor(state.customFajrMinutes / 60);
+        const min = state.customFajrMinutes % 60;
+        fajrDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, min, 0);
+      }
+
+      return {
+        fajr: fajrDate,
+        sunrise: toDateObj(transit - hourAngle(-0.833)),
+        dhuhr: toDateObj(transit + 2 / 60),
+        asr: toDateObj(transit + hourAngle(asrAngle)),
+        maghrib: toDateObj(transit + hourAngle(-0.833)),
+        isha: toDateObj(transit + hourAngle(-17))
+      };
+    }
+
+    function toggleFajrAngleMethod() {
+      triggerHaptic();
+      state.fajrAngle = state.fajrAngle === 18 ? 15 : 18;
+      state.customFajrMinutes = null;
+      document.getElementById('fajr-method-badge').textContent = `Ханафи · ${state.fajrAngle}°`;
+      updateCustomFajrLabel();
+      updateDashboardClock();
+    }
+
+    function updateCustomFajrLabel() {
+      const el = document.getElementById('custom-fajr-offset-label');
+      if (!el) return;
+      if (typeof state.customFajrMinutes !== 'number') {
+        el.textContent = 'Авто';
+        return;
+      }
+      const h = String(Math.floor(state.customFajrMinutes / 60)).padStart(2, '0');
+      const m = String(state.customFajrMinutes % 60).padStart(2, '0');
+      el.textContent = `${h}:${m}`;
+    }
+
+    function setCustomFajrTime(hhmm) {
+      triggerHaptic();
+      const [h, m] = hhmm.split(':').map(Number);
+      state.customFajrMinutes = h * 60 + m;
+      updateCustomFajrLabel();
+      updateDashboardClock();
+    }
+
+    function shiftFajrMinutes(delta) {
+      triggerHaptic();
+      const now = new Date();
+      const basePt = calculateHanafiPrayers(now, state.lat, state.lng);
+      const currentMins = typeof state.customFajrMinutes === 'number'
+        ? state.customFajrMinutes
+        : (basePt.fajr.getHours() * 60 + basePt.fajr.getMinutes());
+      state.customFajrMinutes = Math.max(0, Math.min(23 * 60 + 59, currentMins + delta));
+      updateCustomFajrLabel();
+      updateDashboardClock();
+    }
+
+    function resetFajrManualTime() {
+      triggerHaptic();
+      state.customFajrMinutes = null;
+      updateCustomFajrLabel();
+      updateDashboardClock();
+    }
+
+    function updateDashboardClock() {
+      const now = new Date();
+      const todayPt = calculateHanafiPrayers(now, state.lat, state.lng);
+      const tomorrowDate = new Date(now);
+      tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+      const tomorrowPt = calculateHanafiPrayers(tomorrowDate, state.lat, state.lng);
+
+      let activeKey = 'isha';
+      let targetEnd = tomorrowPt.fajr;
+      let windowLabel = 'до Фаджра';
+
+      if (now >= todayPt.fajr && now < todayPt.sunrise) {
+        activeKey = 'fajr'; targetEnd = todayPt.sunrise; windowLabel = 'до восхода солнца';
+      } else if (now >= todayPt.sunrise && now < todayPt.dhuhr) {
+        activeKey = 'dhuhr'; targetEnd = todayPt.dhuhr; windowLabel = 'до наступления Зухра';
+      } else if (now >= todayPt.dhuhr && now < todayPt.asr) {
+        activeKey = 'dhuhr'; targetEnd = todayPt.asr; windowLabel = 'до Асра (Ханафи)';
+      } else if (now >= todayPt.asr && now < todayPt.maghrib) {
+        activeKey = 'asr'; targetEnd = todayPt.maghrib; windowLabel = 'до заката солнца';
+      } else if (now >= todayPt.maghrib && now < todayPt.isha) {
+        activeKey = 'maghrib'; targetEnd = todayPt.isha; windowLabel = 'до наступления Иша';
+      } else {
+        activeKey = 'isha';
+        targetEnd = now < todayPt.fajr ? todayPt.fajr : tomorrowPt.fajr;
+        windowLabel = 'до Фаджра';
+      }
+
+      state.activePrayerKey = activeKey;
+      const remainingMs = Math.max(0, targetEnd - now);
+      const hrs = Math.floor(remainingMs / 3600000);
+      const mins = Math.floor((remainingMs % 3600000) / 60000);
+      const secs = Math.floor((remainingMs % 60000) / 1000);
+
+      document.getElementById('home-prayer-name').textContent = HANAFI_PRAYER_CONFIG[activeKey].name;
+      document.getElementById('home-countdown').textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      document.getElementById('home-window-label').textContent = windowLabel;
+
+      const makruhBanner = document.getElementById('makruh-banner');
+      const makruhText = document.getElementById('makruh-text');
+      const minsAfterSunrise = (now - todayPt.sunrise) / 60000;
+      const minsBeforeDhuhr = (todayPt.dhuhr - now) / 60000;
+      const minsBeforeMaghrib = (todayPt.maghrib - now) / 60000;
+
+      if (minsAfterSunrise >= 0 && minsAfterSunrise <= 20) {
+        makruhBanner.classList.remove('hidden');
+        makruhText.textContent = 'Запретное время (восход солнца)';
+      } else if (minsBeforeDhuhr > 0 && minsBeforeDhuhr <= 10) {
+        makruhBanner.classList.remove('hidden');
+        makruhText.textContent = 'Запретное время (зенит солнца)';
+      } else if (minsBeforeMaghrib > 0 && minsBeforeMaghrib <= 20) {
+        makruhBanner.classList.remove('hidden');
+        makruhText.textContent = 'Нежелательное время перед закатом';
+      } else {
+        makruhBanner.classList.add('hidden');
+      }
+
+      const fmt = (d) => d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      const items = [
+        { key: 'fajr', label: 'Фаджр', time: fmt(todayPt.fajr) },
+        { key: 'sunrise', label: 'Восход', time: fmt(todayPt.sunrise) },
+        { key: 'dhuhr', label: 'Зухр', time: fmt(todayPt.dhuhr) },
+        { key: 'asr', label: 'Аср', time: fmt(todayPt.asr) },
+        { key: 'maghrib', label: 'Магриб', time: fmt(todayPt.maghrib) },
+        { key: 'isha', label: 'Иша', time: fmt(todayPt.isha) }
+      ];
+
+      document.getElementById('schedule-grid').innerHTML = items.map(it => {
+        const isCurrent = it.key === activeKey;
+        return `<div class="py-2 px-1 rounded-2xl flex flex-col items-center transition ${isCurrent ? 'bg-white/15 font-bold' : 'opacity-65'}">
+          <span class="text-[10px]">${it.label}</span>
+          <span class="text-xs tabular-nums mt-0.5">${it.time}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function buildCompleteSalahTimeline(parts) {
+      const frames = [];
+      parts.forEach(part => {
+        for (let r = 1; r <= part.rakats; r++) {
+          const push = (postureKey, postureTitle, postureHint, ar, tr) => {
+            frames.push({ partBadge: part.badge, rakat: r, totalRakats: part.rakats, postureKey, postureTitle, postureHint, ar, tr });
+          };
+          if (r === 1) {
+            push('takbir', 'Такбир · Вступление', 'Поднимите раскрытые ладони к мочкам ушей и произнесите такбир.', 'اللَّهُ أَكْبَرُ', 'Алла́аху А́кбар');
+            push('qiyam', 'Стояние · Молитва Сана', 'Обхватите правой кистью запястье левой руки ниже пупка, смотрите на место земного поклона.', 'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ', 'Субха́анака Алла́ахумма ва биха́мдика ва таба́аракасмука ва таа́аля джа́ддука ва ля́я иля́яха га́йрук');
+            push('qiyam', 'Стояние · Тааввуз и Басмала', 'Произносится про себя перед чтением суры Аль-Фатиха.', 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ۝ بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ', 'Ау́узу билля́яхи минаш шайта́анир раджи́им. Бисмилля́яхир Рахма́анир Рахи́им');
+          } else {
+            push('qiyam', `Стояние · ${r}-й ракаат`, 'Сложите руки ниже пупка и произнесите Басмалу перед сурой Аль-Фатиха.', 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ', 'Бисмилля́яхир Рахма́анир Рахи́им');
+          }
+          push('qiyam', 'Стояние · Сура Аль-Фатиха (1/2)', 'Читайте спокойно, протягивая долгие гласные.', 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ', 'Альха́мду лилля́яхи раббиль а́алямиин. Ар Рахма́анир Рахи́им. Ма́алики я́умид ди́ин');
+          push('qiyam', 'Стояние · Сура Аль-Фатиха (2/2)', 'В конце суры произнесите слово Амиин тихо про себя.', 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ', 'Ийя́яка на́буду ва ийя́яка настаи́ин. Ихдинас сыра́аталь мустакы́ым. Сыра́атал лязи́ина ана́мта аля́йхим га́йриль магду́уби аля́йхим ва ляд да́аааллииин. Амии́н');
+
+          const needsSurah = part.type !== 'fard' || r <= 2;
+          if (needsSurah) {
+            if (r % 2 === 1) {
+              push('qiyam', 'Стояние · Сура Аль-Каусар', 'Короткая сура после Аль-Фатихи.', 'إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ۝ فَصَلِّ لِرَبِّكَ وَانْحَرْ ۝ إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ', 'Инна́аа атайна́акаль ка́усар. Фаса́лли лира́ббика ва́нхар. И́нна ша́аниака хуваль а́бтар');
+            } else {
+              push('qiyam', 'Стояние · Сура Аль-Ихляс', 'Короткая сура после Аль-Фатихи.', 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ', 'Куль хувалла́аху а́хад. Алла́ахус са́мад. Лям я́лид ва лям ю́уляд. Ва лям я́кун ляху́у ку́фуван а́хад');
+            }
+          }
+
+          if (part.type === 'witr' && r === 3) {
+            push('takbir', 'Витр · Такбир перед Кунутом', 'Поднимите руки к мочкам ушей со словами Аллааху Акбар и снова сложите их.', 'اللَّهُ أَكْبَرُ', 'Алла́аху А́кбар');
+            push('qiyam', 'Витр · Молитва Кунут', 'Обязательная мольба в третьем ракаате намаза Витр.', 'اللَّهُمَّ إِنَّا نَسْتَعِينُكَ وَنَسْتَغْفِرُكَ وَنُؤْمِنُ بِكَ وَنَتَوَكَّلُ عَلَيْكَ وَنُثْنِي عَلَيْكَ الْخَيْرَ كُلَّهُ نَشْكُرُكَ وَلَا نَكْفُرُكَ وَنَخْلَعُ وَنَتْرُكُ مَنْ يَفْجُرُكَ', 'Алла́ахумма инна́а настаи́инука ва наста́гфирука ва ну́мину бика ва натава́ккалю аля́йка ва нусни́и аля́йкаль ха́йра ку́лляху нашку́рука ва ля́я накфу́урук ва на́хляу ва на́труку ман я́фджурук');
+          }
+
+          push('ruku', 'Поясной поклон · Руку', 'Наклонитесь со словами Аллааху Акбар. Держите спину ровно под углом 90 градусов, обхватив колени ладонями.', 'سُبْحَانَ رَبِّيَ الْعَظِيمِ', 'Алла́аху А́кбар. Субха́ана раббияль азы́ым. Субха́ана раббияль азы́ым. Субха́ана раббияль азы́ым');
+          push('itidal', 'Выпрямление · Итидаль', 'Полностью выпрямитесь, опустив руки вдоль тела.', 'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ ۝ رَبَّنَا وَلَكَ الْحَمْدُ', 'Самиалла́аху лиман ха́мидах. Раббана́а ва лякаль ха́мд');
+          push('sujud', 'Земной поклон · Первый суджуд', 'Опуститесь на колени и коснитесь пола 7 точками опоры: лоб и нос, обе ладони, оба колена и пальцы стоп.', 'سُبْحَانَ رَبِّيَ الْأَعْلَى', 'Алла́аху А́кбар. Субха́ана раббияль а́ляя. Субха́ана раббияль а́ляя. Субха́ана раббияль а́ляя');
+          push('jalsa', 'Сидение между поклонами', 'Сядьте ровно со словами Аллааху Акбар, положив раскрытые ладони на бёдра.', 'اللَّهُ أَكْبَرُ ۝ رَبِّ اغْفِرْ لِي', 'Алла́аху А́кбар. Рабби́гфир ли́и');
+          push('sujud', 'Земной поклон · Второй суджуд', 'Снова коснитесь лбом и носом коврика, ладони на уровне головы.', 'سُبْحَانَ رَبِّيَ الْأَعْلَى', 'Алла́аху А́кбар. Субха́ана раббияль а́ляя. Субха́ана раббияль а́ляя. Субха́ана раббияль а́ляя');
+
+          const isFinal = r === part.rakats;
+          const isMiddle = !isFinal && r === 2;
+          if (isMiddle || isFinal) {
+            push('jalsa', isFinal ? 'Последнее сидение · Ат-Тахият' : 'Первое сидение · Ат-Тахият', 'Сядьте ровно, ладони на бёдрах. На словах Ашхаду алляя иляяха поднимите указательный палец правой руки и опустите на илляллаах.', 'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ ۝ السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ ۝ السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ ۝ أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ', 'Ат тахийя́ату лилля́яхи вас салява́ату ват таййиба́ат. Ас саля́яму аля́йка айю́хан наби́йю ва рахматулла́ахи ва барака́атух. Ас саля́яму аля́йнаа ва аля́я иба́адилляяхис са́алихиин. Ашхаду алля́я иля́яха иллялла́аху ва ашхаду а́нна Муха́ммадан а́бдухуу ва расу́улюх');
+          }
+          if (isFinal) {
+            push('jalsa', 'Салават · Благословение Пророку', 'Оставайтесь в положении сидя, руки на бёдрах.', 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ ۝ اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ', 'Алла́ахумма са́лли аля́я Муха́ммадин ва аля́я а́али Муха́ммад кама́а салля́йта аля́я Ибраахи́има ва аля́я а́али Ибраахи́им и́ннака Хами́идун Маджи́ид. Алла́ахумма ба́арик аля́я Муха́ммадин ва аля́я а́али Муха́ммад кама́а ба́аракта аля́я Ибраахи́има ва аля́я а́али Ибраахи́им и́ннака Хами́идун Маджи́ид');
+            push('jalsa', 'Завершающая мольба · Дуа', 'Прочтите короткую мольбу перед приветствием.', 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', 'Раббана́а а́атинаа фид дунья́я ха́санатан ва филь а́ахирати ха́санатан ва кына́а аза́абан на́ар');
+            push('salam', 'Приветствие · Салям', 'Поверните голову сначала направо, затем налево, произнося в каждую сторону.', 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ', 'Ас саля́яму аля́йкум ва рахматулла́ах. Ас саля́яму аля́йкум ва рахматулла́ах');
+          }
+        }
+      });
+      return frames;
+    }
+
+    function getWordPhoneticWeight(word) {
+      let weight = word.length;
+      const longVowels = word.match(/([аеёиоуыэюя])\1+/gi);
+      if (longVowels) weight += longVowels.reduce((acc, m) => acc + m.length * 1.4, 0);
+      if (word.includes('\u0301')) weight += 1.2;
+      if (/[.!?]$/.test(word)) weight += 4.5;
+      else if (/[,;:]$/.test(word)) weight += 2.2;
+      return Math.max(2.5, weight);
+    }
+
+    function switchScreen(name) {
+      ['home', 'choice', 'reader', 'wudu'].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.add('hidden');
+      });
+      document.getElementById(`screen-${name}`).classList.remove('hidden');
+    }
+
+    function getAccentHex() {
+      return (ACCENT_PALETTES.find(a => a.id === state.accentId) || ACCENT_PALETTES[0]).hex;
+    }
+
+    function isThemeDark() {
+      if (state.customWallpaper) return true;
+      return (BUILTIN_THEMES.find(t => t.id === state.themeId) || BUILTIN_THEMES[0]).isDark;
+    }
+
+    function applyVisualTheme() {
+      const root = document.getElementById('app-root');
+      const theme = BUILTIN_THEMES.find(t => t.id === state.themeId) || BUILTIN_THEMES[0];
+      const font = FONT_STYLES.find(f => f.id === state.fontStyleId) || FONT_STYLES[0];
+      const accentHex = getAccentHex();
+      const dark = isThemeDark();
+
+      root.style.fontFamily = font.family;
+      if (state.customWallpaper) {
+        document.getElementById('custom-bg-layer').classList.remove('hidden');
+        document.getElementById('custom-bg-img').src = state.customWallpaper;
+        document.getElementById('custom-bg-img').style.filter = `blur(${state.wallpaperBlur}px)`;
+        document.getElementById('custom-bg-dim').style.backgroundColor = `rgba(0,0,0,${state.wallpaperDim})`;
+      } else {
+        document.getElementById('custom-bg-layer').classList.add('hidden');
+        root.style.background = theme.bg;
+      }
+
+      root.style.color = dark ? '#FFFFFF' : '#18181B';
+      document.querySelectorAll('.accent-text').forEach(el => { el.style.color = accentHex; });
+      document.querySelectorAll('.accent-btn').forEach(el => {
+        el.style.backgroundColor = accentHex;
+        el.style.color = '#09090B';
+      });
+      document.getElementById('reader-progress-fill').style.backgroundColor = accentHex;
+    }
+
+    function openChoiceScreen() {
+      triggerHaptic();
+      state.selectedPrayerKey = state.activePrayerKey;
+      renderChoiceScreen();
+      switchScreen('choice');
+    }
+
+    function renderChoiceScreen() {
+      const accentHex = getAccentHex();
+      document.getElementById('choice-prayer-tabs').innerHTML = Object.values(HANAFI_PRAYER_CONFIG).map(p => {
+        const active = p.key === state.selectedPrayerKey;
+        return `<button onclick="selectChoicePrayer('${p.key}')" style="${active ? `background-color:${accentHex};color:#09090B;` : ''}" class="py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition ${active ? '' : 'bg-white/10 opacity-75'}">${p.name}</button>`;
+      }).join('');
+
+      const cfg = HANAFI_PRAYER_CONFIG[state.selectedPrayerKey];
+      document.getElementById('choice-prayer-title').textContent = cfg.name;
+      document.getElementById('choice-full-summary').textContent = cfg.fullSummary;
+      document.getElementById('choice-fard-summary').textContent = `${cfg.fardSummary} · если мало времени`;
+    }
+
+    function selectChoicePrayer(key) {
+      triggerHaptic();
+      state.selectedPrayerKey = key;
+      renderChoiceScreen();
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) state.wakeLock = await navigator.wakeLock.request('screen');
+      } catch {}
+    }
+
+    function launchSalah(mode) {
+      unlockAudioContext();
+      triggerHaptic();
+      const cfg = HANAFI_PRAYER_CONFIG[state.selectedPrayerKey];
+      const parts = mode === 'full' ? cfg.fullParts : cfg.fardParts;
+      state.timeline = buildCompleteSalahTimeline(parts);
+      state.frameIndex = 0;
+      state.frameProgress = 0;
+      state.pauseRemainingSec = 0;
+      state.isPlaying = true;
+      switchScreen('reader');
+      requestWakeLock();
+      renderLyricsStream();
+      updateReaderHeader();
+      startPlaybackLoop();
+    }
+
+    function updateReaderHeader() {
+      const curr = state.timeline[state.frameIndex];
+      if (!curr) return;
+      const accentHex = getAccentHex();
+      document.getElementById('reader-progress-fill').style.width = `${((state.frameIndex + 1) / state.timeline.length) * 100}%`;
+      document.getElementById('posture-svg-wrap').innerHTML = getPostureSVG(curr.postureKey, accentHex);
+      document.getElementById('reader-posture-title').textContent = curr.postureTitle;
+      document.getElementById('reader-posture-hint').textContent = curr.postureHint;
+      document.getElementById('player-rakat-info').textContent = `${curr.rakat}/${curr.totalRakats} ${curr.partBadge}`;
+      document.getElementById('player-prayer-info').textContent = HANAFI_PRAYER_CONFIG[state.selectedPrayerKey].name;
+      updatePlayPauseIcons();
+    }
+
+    function renderLyricsStream() {
+      const listEl = document.getElementById('lyrics-stream-list');
+      const accentHex = getAccentHex();
+      const dark = isThemeDark();
+      const dimColor = dark ? 'rgba(255,255,255,0.34)' : 'rgba(24,24,27,0.32)';
+
+      listEl.innerHTML = state.timeline.map((item, idx) => {
+        const isCurrent = idx === state.frameIndex;
+        const isPast = idx < state.frameIndex;
+        const words = item.tr.split(' ');
+        const weights = words.map(w => getWordPhoneticWeight(w));
+        const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+        let acc = 0;
+
+        const wordsHTML = words.map((w, wIdx) => {
+          const start = acc / totalW;
+          acc += weights[wIdx];
+          const end = acc / totalW;
+          const pct = isPast ? 100 : !isCurrent ? 0 : Math.max(0, Math.min(100, ((state.frameProgress - start) / Math.max(0.001, end - start)) * 100));
+          return `<span data-word="${wIdx}" style="background-image: linear-gradient(90deg, ${accentHex} ${pct}%, ${dimColor} ${pct}%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;" class="inline">${w}</span>`;
+        }).join(' ');
+
+        return `<div id="lyric-item-${idx}" onclick="jumpToFrame(event, ${idx})" class="w-full space-y-2.5 transition-opacity duration-300 ${isCurrent ? 'opacity-100' : 'opacity-45'}">
+          ${state.showArabic ? `<div dir="rtl" style="font-size: ${1.25 * state.fontScale}rem; line-height: 1.65;" class="font-serif text-right opacity-90">${item.ar}</div>` : ''}
+          <p style="font-size: ${1.15 * state.fontScale}rem; line-height: 1.48; word-break: normal;" class="text-left font-bold tracking-tight select-none">${wordsHTML}</p>
+        </div>`;
+      }).join('');
+    }
+
+    function updateCurrentLyricSweepOnly() {
+      const idx = state.frameIndex;
+      const item = state.timeline[idx];
+      const itemEl = document.getElementById(`lyric-item-${idx}`);
+      if (!item || !itemEl) return;
+
+      const accentHex = getAccentHex();
+      const dark = isThemeDark();
+      const dimColor = dark ? 'rgba(255,255,255,0.34)' : 'rgba(24,24,27,0.32)';
+      const words = item.tr.split(' ');
+      const weights = words.map(w => getWordPhoneticWeight(w));
+      const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+      let acc = 0;
+
+      const spans = itemEl.querySelectorAll('span[data-word]');
+      words.forEach((w, wIdx) => {
+        const start = acc / totalW;
+        acc += weights[wIdx];
+        const end = acc / totalW;
+        const pct = Math.max(0, Math.min(100, ((state.frameProgress - start) / Math.max(0.001, end - start)) * 100));
+        if (spans[wIdx]) {
+          spans[wIdx].style.backgroundImage = `linear-gradient(90deg, ${accentHex} ${pct}%, ${dimColor} ${pct}%)`;
+        }
+      });
+
+      const container = document.getElementById('reader-scroll-container');
+      const focusPoint = itemEl.offsetTop + itemEl.offsetHeight * Math.min(0.85, Math.max(0.15, state.frameProgress));
+      container.scrollTop = Math.max(0, focusPoint - container.clientHeight * 0.36);
+    }
+
+    function startPlaybackLoop() {
+      cancelAnimationFrame(state.rafId);
+      clearTimeout(state.pauseTimerId);
+
+      if (!state.isPlaying || document.getElementById('screen-reader').classList.contains('hidden')) return;
+
+      if (state.pauseRemainingSec > 0) {
+        showPauseOverlay();
+        state.pauseTimerId = setTimeout(() => {
+          if (state.pauseRemainingSec > 1) {
+            state.pauseRemainingSec--;
+            startPlaybackLoop();
+          } else {
+            state.pauseRemainingSec = 0;
+            hidePauseOverlay();
+            if (state.soundCueEnabled) {
+              playSoftChime(true);
+              triggerHaptic();
+            }
+            startPlaybackLoop();
+          }
+        }, 1000);
+        return;
+      }
+
+      hidePauseOverlay();
+      const curr = state.timeline[state.frameIndex];
+      if (!curr) return;
+
+      const totalWeight = curr.tr.split(' ').reduce((s, w) => s + getWordPhoneticWeight(w), 0);
+      const durationMs = ((Math.max(12, totalWeight) / 8.2) * 1000) / state.speed;
+      const startTime = performance.now() - state.frameProgress * durationMs;
+
+      const tick = (nowTime) => {
+        if (!state.isPlaying || state.pauseRemainingSec > 0) return;
+        const pct = Math.min(1, (nowTime - startTime) / durationMs);
+        state.frameProgress = pct;
+        updateCurrentLyricSweepOnly();
+
+        if (pct < 1) {
+          state.rafId = requestAnimationFrame(tick);
+        } else {
+          if (state.frameIndex < state.timeline.length - 1) {
+            const nextIdx = state.frameIndex + 1;
+            const nextFrame = state.timeline[nextIdx];
+            const postureChanged = nextFrame && (nextFrame.postureKey !== curr.postureKey || nextFrame.rakat !== curr.rakat);
+
+            state.frameProgress = 0;
+            state.frameIndex = nextIdx;
+            updateReaderHeader();
+            renderLyricsStream();
+
+            if (postureChanged && state.transitionPauseSec > 0) {
+              state.pauseRemainingSec = state.transitionPauseSec;
+              if (state.soundCueEnabled) {
+                playSoftChime(false);
+                triggerHaptic();
+              }
+            }
+            startPlaybackLoop();
+          } else {
+            state.isPlaying = false;
+            updatePlayPauseIcons();
+          }
+        }
+      };
+
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function showPauseOverlay() {
+      const curr = state.timeline[state.frameIndex];
+      const accentHex = getAccentHex();
+      document.getElementById('lyrics-stream-list').classList.add('hidden');
+      const box = document.getElementById('pause-countdown-view');
+      box.classList.remove('hidden');
+      document.getElementById('pause-badge').style.backgroundColor = `${accentHex}25`;
+      document.getElementById('pause-badge').style.color = accentHex;
+      document.getElementById('pause-seconds-num').style.color = accentHex;
+      document.getElementById('pause-seconds-num').textContent = state.pauseRemainingSec;
+      document.getElementById('pause-next-title').textContent = curr.postureTitle;
+      document.getElementById('pause-next-hint').textContent = curr.postureHint;
+    }
+
+    function hidePauseOverlay() {
+      document.getElementById('pause-countdown-view').classList.add('hidden');
+      document.getElementById('lyrics-stream-list').classList.remove('hidden');
+    }
+
+    function handleReaderAreaTap() {
+      unlockAudioContext();
+      if (state.pauseRemainingSec > 0) {
+        state.pauseRemainingSec = 0;
+        hidePauseOverlay();
+        startPlaybackLoop();
+        return;
+      }
+      togglePlayPause();
+    }
+
+    function togglePlayPause() {
+      unlockAudioContext();
+      if (state.pauseRemainingSec > 0) {
+        state.pauseRemainingSec = 0;
+        hidePauseOverlay();
+        startPlaybackLoop();
+        return;
+      }
+      if (state.frameIndex >= state.timeline.length - 1 && !state.isPlaying) {
+        state.frameIndex = 0;
+        state.frameProgress = 0;
+        state.isPlaying = true;
+        updateReaderHeader();
+        renderLyricsStream();
+        startPlaybackLoop();
+        return;
+      }
+      state.isPlaying = !state.isPlaying;
+      updatePlayPauseIcons();
+      if (state.isPlaying) startPlaybackLoop();
+      else { cancelAnimationFrame(state.rafId); clearTimeout(state.pauseTimerId); }
+    }
+
+    function updatePlayPauseIcons() {
+      document.getElementById('icon-pause').classList.toggle('hidden', !state.isPlaying);
+      document.getElementById('icon-play').classList.toggle('hidden', state.isPlaying);
+    }
+
+    function jumpToFrame(e, idx) {
+      e.stopPropagation();
+      state.pauseRemainingSec = 0;
+      state.frameIndex = idx;
+      state.frameProgress = 0;
+      updateReaderHeader();
+      renderLyricsStream();
+      if (state.isPlaying) startPlaybackLoop();
+    }
+
+    function stepFrame(delta) {
+      const next = Math.max(0, Math.min(state.timeline.length - 1, state.frameIndex + delta));
+      state.pauseRemainingSec = 0;
+      state.frameIndex = next;
+      state.frameProgress = 0;
+      updateReaderHeader();
+      renderLyricsStream();
+      if (state.isPlaying) startPlaybackLoop();
+    }
+
+    function exitReader() {
+      state.isPlaying = false;
+      state.pauseRemainingSec = 0;
+      cancelAnimationFrame(state.rafId);
+      clearTimeout(state.pauseTimerId);
+      if (state.wakeLock) { state.wakeLock.release().catch(() => {}); state.wakeLock = null; }
+      switchScreen('home');
+    }
+
+    function openPlayerSettings() {
+      document.getElementById('modal-player-settings').classList.remove('hidden');
+    }
+    function closePlayerSettings() {
+      document.getElementById('modal-player-settings').classList.add('hidden');
+    }
+    function setPauseSec(sec) {
+      triggerHaptic();
+      state.transitionPauseSec = sec;
+      document.getElementById('set-pause-val').textContent = `${sec} сек`;
+      [3, 5, 7].forEach(s => {
+        const b = document.getElementById(`pause-btn-${s}`);
+        b.className = s === sec ? 'py-2.5 rounded-xl text-sm font-bold bg-white text-zinc-950 shadow' : 'py-2.5 rounded-xl text-sm font-bold text-white/75';
+      });
+    }
+    function toggleSoundCue() {
+      state.soundCueEnabled = !state.soundCueEnabled;
+      const btn = document.getElementById('toggle-sound-btn');
+      const dot = document.getElementById('toggle-sound-dot');
+      btn.className = `w-14 h-8 shrink-0 rounded-full p-1 transition-colors ${state.soundCueEnabled ? 'bg-emerald-400' : 'bg-white/20'}`;
+      dot.style.transform = state.soundCueEnabled ? 'translateX(24px)' : 'translateX(0px)';
+      if (state.soundCueEnabled) { playSoftChime(false); triggerHaptic(); }
+    }
+    function updateFontScale(val) {
+      state.fontScale = parseFloat(val);
+      document.getElementById('set-font-val').textContent = `${Math.round(state.fontScale * 100)}%`;
+      renderLyricsStream();
+    }
+    function updateSpeed(val) {
+      state.speed = parseFloat(val);
+      document.getElementById('set-speed-val').textContent = `${state.speed.toFixed(1)}x`;
+      if (state.isPlaying) startPlaybackLoop();
+    }
+    function toggleArabic() {
+      state.showArabic = !state.showArabic;
+      const btn = document.getElementById('toggle-arabic-btn');
+      const dot = document.getElementById('toggle-arabic-dot');
+      btn.className = `w-14 h-8 shrink-0 rounded-full p-1 transition-colors ${state.showArabic ? 'bg-emerald-400' : 'bg-white/20'}`;
+      dot.style.transform = state.showArabic ? 'translateX(24px)' : 'translateX(0px)';
+      renderLyricsStream();
+    }
+
+    function openWuduScreen() {
+      triggerHaptic();
+      state.wuduTab = 'wudu';
+      state.wuduStep = 0;
+      renderWuduStep();
+      switchScreen('wudu');
+    }
+    function setWuduTab(tab) {
+      triggerHaptic();
+      state.wuduTab = tab;
+      state.wuduStep = 0;
+      renderWuduStep();
+    }
+    function renderWuduStep() {
+      const accentHex = getAccentHex();
+      const wBtn = document.getElementById('tab-wudu-btn');
+      const gBtn = document.getElementById('tab-ghusl-btn');
+      wBtn.style = state.wuduTab === 'wudu' ? `background-color:${accentHex};color:#09090B;` : '';
+      wBtn.className = `py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${state.wuduTab === 'wudu' ? '' : 'opacity-70'}`;
+      gBtn.style = state.wuduTab === 'ghusl' ? `background-color:${accentHex};color:#09090B;` : '';
+      gBtn.className = `py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${state.wuduTab === 'ghusl' ? '' : 'opacity-70'}`;
+
+      const list = WUDU_AND_GHUSL_STEPS[state.wuduTab];
+      const item = list[state.wuduStep];
+      document.getElementById('wudu-counter').textContent = `Шаг ${state.wuduStep + 1} / ${list.length}`;
+
+      const badge = document.getElementById('wudu-badge');
+      badge.textContent = item.badge;
+      if (item.badge.includes('Фард')) {
+        badge.style.backgroundColor = `${accentHex}25`;
+        badge.style.color = accentHex;
+      } else {
+        badge.style.backgroundColor = 'rgba(255,255,255,0.12)';
+        badge.style.color = 'inherit';
+      }
+
+      document.getElementById('wudu-title').textContent = item.title;
+      document.getElementById('wudu-hint').textContent = item.hint;
+      const arEl = document.getElementById('wudu-arabic');
+      arEl.classList.toggle('hidden', !state.showArabic);
+      arEl.textContent = item.ar;
+      document.getElementById('wudu-tr').textContent = item.tr;
+
+      document.getElementById('wudu-prev-btn').disabled = state.wuduStep === 0;
+      document.getElementById('wudu-next-btn').textContent = state.wuduStep < list.length - 1 ? 'Следующий шаг →' : 'Завершить омовение ✓';
+    }
+    function nextWudu() {
+      triggerHaptic();
+      const list = WUDU_AND_GHUSL_STEPS[state.wuduTab];
+      if (state.wuduStep < list.length - 1) { state.wuduStep++; renderWuduStep(); }
+      else switchScreen('home');
+    }
+    function prevWudu() {
+      triggerHaptic();
+      if (state.wuduStep > 0) { state.wuduStep--; renderWuduStep(); }
+    }
+
+    function openThemeEditor() {
+      triggerHaptic();
+      renderThemeEditorUI();
+      document.getElementById('modal-theme-editor').classList.remove('hidden');
+    }
+    function closeThemeEditor() {
+      triggerHaptic();
+      applyVisualTheme();
+      document.getElementById('modal-theme-editor').classList.add('hidden');
+    }
+    function setEditorCategory(cat) {
+      state.editorCategory = cat;
+      ['gradients', 'textures', 'photo'].forEach(c => {
+        const btn = document.getElementById(`ed-cat-${c}`);
+        btn.className = c === cat ? 'py-2 px-1.5 rounded-xl text-xs font-bold bg-white text-zinc-950 shadow' : 'py-2 px-1.5 rounded-xl text-xs font-bold text-white/70';
+      });
+      renderThemeEditorUI();
+    }
+    function renderThemeEditorUI() {
+      const cardsWrap = document.getElementById('ed-theme-cards');
+      const photoWrap = document.getElementById('ed-photo-controls');
+
+      if (state.editorCategory === 'photo') {
+        cardsWrap.classList.add('hidden');
+        photoWrap.classList.remove('hidden');
+      } else {
+        photoWrap.classList.add('hidden');
+        cardsWrap.classList.remove('hidden');
+        cardsWrap.innerHTML = BUILTIN_THEMES.filter(t => t.category === state.editorCategory).map(t => {
+          const sel = !state.customWallpaper && state.themeId === t.id;
+          return `<button onclick="selectThemeCard('${t.id}')" style="background:${t.bg}" class="relative w-full h-28 rounded-2xl overflow-hidden p-3.5 flex flex-col justify-between text-left transition-all ${sel ? 'ring-2 ring-white ring-offset-2 ring-offset-[#121212]' : 'opacity-85'}">
+            <div class="flex justify-end">${sel ? '<span class="w-6 h-6 rounded-full bg-white text-black flex items-center justify-center shadow font-bold text-xs">✓</span>' : ''}</div>
+            <span class="text-sm font-extrabold leading-snug ${t.isDark ? 'text-white' : 'text-zinc-900'}">${t.name}</span>
+          </button>`;
+        }).join('');
+      }
+
+      document.getElementById('ed-accent-swatches').innerHTML = ACCENT_PALETTES.map(a => {
+        const sel = state.accentId === a.id;
+        return `<button onclick="selectAccentColor('${a.id}')" class="flex flex-col items-center gap-1.5 min-w-0">
+          <span style="background-color:${a.hex}" class="w-9 h-9 rounded-full flex items-center justify-center transition-all ${sel ? 'ring-2 ring-white ring-offset-2 ring-offset-[#121212] scale-105' : 'opacity-80'}">${sel ? '<span class="text-zinc-950 font-black text-xs">✓</span>' : ''}</span>
+          <span class="w-full text-center text-[10px] font-medium text-white/75 truncate">${a.name}</span>
+        </button>`;
+      }).join('');
+
+      document.getElementById('ed-font-styles').innerHTML = FONT_STYLES.map(f => {
+        const sel = state.fontStyleId === f.id;
+        return `<button onclick="selectFontStyle('${f.id}')" style="font-family:${f.family}" class="py-2.5 px-1.5 rounded-xl text-xs font-bold truncate transition ${sel ? 'bg-white text-zinc-950 shadow' : 'text-white/75'}">${f.name}</button>`;
+      }).join('');
+    }
+
+    function selectThemeCard(id) {
+      state.customWallpaper = null;
+      state.themeId = id;
+      applyVisualTheme();
+      renderThemeEditorUI();
+    }
+    function selectAccentColor(id) {
+      state.accentId = id;
+      applyVisualTheme();
+      renderThemeEditorUI();
+    }
+    function selectFontStyle(id) {
+      state.fontStyleId = id;
+      applyVisualTheme();
+      renderThemeEditorUI();
+    }
+    function handlePhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.customWallpaper = reader.result;
+        applyVisualTheme();
+      };
+      reader.readAsDataURL(file);
+    }
+    function updatePhotoDim(v) {
+      state.wallpaperDim = parseFloat(v);
+      document.getElementById('ed-dim-val').textContent = `${Math.round(state.wallpaperDim * 100)}%`;
+      applyVisualTheme();
+    }
+    function updatePhotoBlur(v) {
+      state.wallpaperBlur = parseInt(v, 10);
+      document.getElementById('ed-blur-val').textContent = `${state.wallpaperBlur} px`;
+      applyVisualTheme();
+    }
+
+    function openCityModal() {
+      triggerHaptic();
+      updateCustomFajrLabel();
+      document.getElementById('preset-cities-grid').innerHTML = PRESET_CITIES.map(c =>
+        `<button onclick="selectCity('${c.name}', ${c.lat}, ${c.lng})" class="py-3 px-3.5 rounded-2xl text-left text-sm font-semibold bg-white/10 hover:bg-white/15 transition">${c.name}</button>`
+      ).join('');
+      document.getElementById('modal-city').classList.remove('hidden');
+    }
+    function closeCityModal() {
+      document.getElementById('modal-city').classList.add('hidden');
+    }
+    function selectCity(name, lat, lng) {
+      triggerHaptic();
+      state.city = name; state.lat = lat; state.lng = lng;
+      document.getElementById('city-label').textContent = name;
+      updateDashboardClock();
+      closeCityModal();
+    }
+    function detectGPS() {
+      triggerHaptic();
+      closeCityModal();
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(async pos => {
+        state.lat = pos.coords.latitude; state.lng = pos.coords.longitude;
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${state.lat}&lon=${state.lng}&accept-language=ru`);
+          const data = await res.json();
+          state.city = data?.address?.city || data?.address?.town || data?.address?.state || 'Моя локация';
+        } catch { state.city = `${state.lat.toFixed(2)}, ${state.lng.toFixed(2)}`; }
+        document.getElementById('city-label').textContent = state.city;
+        updateDashboardClock();
+      }, () => {}, { timeout: 6000 });
+    }
+    async function searchCitySubmit(e) {
+      e.preventDefault();
+      const q = document.getElementById('city-search-input').value.trim();
+      if (!q) return;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ru&q=${encodeURIComponent(q)}`);
+        const list = await res.json();
+        if (list && list[0]) {
+          selectCity(list[0].display_name.split(',')[0], Number(list[0].lat), Number(list[0].lon));
+          document.getElementById('city-search-input').value = '';
+        }
+      } catch {}
+    }
+
+    autoDetectInitialCity();
+    applyVisualTheme();
+    updateDashboardClock();
+    setInterval(updateDashboardClock, 1000);
+  </script>
+</body>
+</html>
